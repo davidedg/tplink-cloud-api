@@ -56,8 +56,12 @@ class TPLinkApi:
         else:
             raise Exception(str(response.status_code) + ': ' + response.reason)
 
-    # Returns a token if properly authenticated
-    def login(self, username, password):
+    # Returns a token if properly authenticated or if existing token is still valid
+    def login(self, username=None, password=None, token=None):
+        if token and self.get_device_info_list(token):
+            return token    # Token is still valid, reuse it
+
+        # token not provided, invalid or expired, require username and password
         if not username:
             raise ValueError("Cannot login, username is not set")
         if not password:
